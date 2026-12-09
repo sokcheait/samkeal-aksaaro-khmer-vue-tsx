@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+/* ---------- colour styles (the picker sets data-style on <html>) ---------- */
+:root, [data-style="paper"] {
+  --page:#F1F3EE; --panel:#FAFBF8; --ink:#10201F; --muted:#5B6967; --line:#CBD3CC;
+  --accent:#F2A71B; --accent-on:#10201F; --accent-soft:#FBE9BE; --link:#1F6F6B;
+  --table:#14201F; --ok:#2E7D4F; --bad:#B3321F; --bad-soft:#F7DDD7;
+  color-scheme: light;
+}
+[data-style="lacquer"] {
+  --page:#0E1514; --panel:#151F1E; --ink:#EDF1EC; --muted:#93A19D; --line:#2A3836;
+  --accent:#F2A71B; --accent-on:#10201F; --accent-soft:#3A2E0F; --link:#5CC2BA;
+  --table:#070C0B; --ok:#5FD08C; --bad:#FF8F7D; --bad-soft:#3A1C18;
+  color-scheme: dark;
+}
+[data-style="mekong"] {
+  --page:#E8F1F0; --panel:#F6FAF9; --ink:#0B2B2C; --muted:#4F6E6E; --line:#BBD0CE;
+  --accent:#1F6F6B; --accent-on:#FFFFFF; --accent-soft:#CDE6E3; --link:#1F6F6B;
+  --table:#0B2B2C; --ok:#2E7D4F; --bad:#B3321F; --bad-soft:#F7DDD7;
+  color-scheme: light;
+}
+[data-style="lotus"] {
+  --page:#F7EEF1; --panel:#FDF8FA; --ink:#2B1420; --muted:#7C5F6B; --line:#E5CFD8;
+  --accent:#C2385F; --accent-on:#FFFFFF; --accent-soft:#F6D5DF; --link:#A02A4D;
+  --table:#2B1420; --ok:#2E7D4F; --bad:#B3321F; --bad-soft:#F7DDD7;
+  color-scheme: light;
+}
+[data-style="slate"] {
+  --page:#EDEDED; --panel:#FAFAFA; --ink:#161616; --muted:#666666; --line:#D2D2D2;
+  --accent:#161616; --accent-on:#FFFFFF; --accent-soft:#E0E0E0; --link:#161616;
+  --table:#161616; --ok:#2E7D4F; --bad:#B3321F; --bad-soft:#F7DDD7;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-page: var(--page); --color-panel: var(--panel); --color-ink: var(--ink);
+  --color-muted: var(--muted); --color-line: var(--line); --color-accent: var(--accent);
+  --color-accent-on: var(--accent-on); --color-accent-soft: var(--accent-soft);
+  --color-link: var(--link); --color-table: var(--table);
+  --color-ok: var(--ok); --color-bad: var(--bad); --color-bad-soft: var(--bad-soft);
+}
+
+@font-face {
+  font-family: 'Noto Sans Khmer'; src: url('/fonts/NotoSansKhmer-Variable.ttf') format('truetype');
+  font-weight: 100 900; font-display: swap; unicode-range: U+1780-17FF, U+19E0-19FF;
+}
+@font-face {
+  font-family: 'Moul'; src: url('/fonts/Moul-Regular.ttf') format('truetype');
+  font-display: swap; unicode-range: U+1780-17FF, U+19E0-19FF;
+}
+
+@theme {
+  --font-head: 'Bricolage Grotesque', 'Noto Sans Khmer', system-ui, sans-serif;
+  --font-sans: 'Hanken Grotesk', 'Noto Sans Khmer', system-ui, sans-serif;
+  --font-khmer: 'Noto Sans Khmer', 'Hanken Grotesk', sans-serif;
+  --font-moul: 'Moul', 'Noto Sans Khmer', serif;
+  --font-code: 'JetBrains Mono', ui-monospace, Menlo, Consolas, 'Noto Sans Khmer', monospace;
+}
+
+@layer base {
+  body { background: var(--page); color: var(--ink); font-family: var(--font-sans); }
+  ::selection { background: var(--accent); color: var(--accent-on); }
+  :focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+}
+
+/* the one orchestrated moment: the headline is read out by a scan bar, once */
+@keyframes reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes sweep  { 0% { left: 0; opacity: 1; } 92% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+.hero-reveal { animation: reveal 1.6s cubic-bezier(.65,0,.35,1) .2s both; }
+.hero-scan   { position: absolute; top: -4%; bottom: -4%; width: 4px; background: var(--accent);
+               box-shadow: 0 0 24px var(--accent); animation: sweep 1.6s cubic-bezier(.65,0,.35,1) .2s both; }
+
+/* detected line boxes appear when a scan finishes */
+@keyframes box-in { from { opacity: 0; } to { opacity: 1; } }
+.animate-box { animation: box-in .3s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-reveal, .hero-scan, .animate-box { animation: none; }
+  .hero-scan { display: none; }
+}
