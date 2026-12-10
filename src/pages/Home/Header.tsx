@@ -17,7 +17,7 @@ export default defineComponent({
         return () => (
             <header class="sticky top-0 z-30 border-b border-line bg-panel/90 backdrop-blur">
                 <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
-                    <a href="#top" class="flex items-center gap-3">
+                    <a href="/" class="flex items-center gap-3">
                         <Logo />
                         <span class="whitespace-nowrap font-head text-lg font-bold">Khmer OCR</span>
                     </a>

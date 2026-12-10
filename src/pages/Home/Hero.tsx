@@ -34,12 +34,12 @@ export default function Hero(props: { status: Status }) {
 
                     <p class={`${kicker} mt-8`}>Khmer OCR</p>
                     <div class="relative mt-3 inline-block max-w-full">
-                        <h1 class="hero-reveal bg-linear-to-br from-link to-brand2 bg-clip-text font-moul text-[clamp(2rem,9vw,4.5rem)] leading-[1.55] text-transparent" lang="km">សម្គាល់អក្សរខ្មែរ</h1>
+                        <h1 class="hero-reveal bg-linear-to-br from-link to-brand2 bg-clip-text font-siemreap font-bold text-[clamp(2rem,9vw,4.5rem)] leading-[1.55] text-transparent" lang="km">សម្គាល់អក្សរខ្មែរ</h1>
                         <span class="hero-scan" aria-hidden="true" />
                     </div>
                     <div class="mt-4 h-1 w-20 rounded-full bg-linear-to-r from-accent to-brand2" aria-hidden="true" />
 
-                    <p class="mt-6 max-w-xl text-xl leading-9 text-muted">{t('hero.text')}</p>
+                    <p class="mt-6 max-w-xl text-xl leading-9 text-muted font-siemreap">{t('hero.text')}</p>
 
                     <div class="mt-8 flex flex-wrap items-center gap-4">
                         <RouterLink to="/sign-up" class={`${primaryBtn} group inline-flex items-center gap-2`}>
