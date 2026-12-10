@@ -1,8 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { session } from './lib/auth';
-import Home from './pages/Home';
-import Login from './pages/Login';
-import Register from './pages/Register';
+import Home from './pages/Home/Index';
+import Login from './pages/auth/Login';
+import Register from './pages/auth/Register';
 import Dashboard from './pages/Dashboard';
 import OcrPage from './pages/OcrPage';
 import FaceCompare from './pages/FaceCompare';

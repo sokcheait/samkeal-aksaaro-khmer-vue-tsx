@@ -11,6 +11,7 @@ import type { EndpointId, OcrResponse } from '../types';
 const MAX_MB = 10;
 const ACCEPT = ['image/jpeg', 'image/png', 'image/webp'];
 
+const card = 'rounded-2xl border border-line bg-panel shadow-sm';
 const show = (v: unknown) => (typeof v === 'string' ? v : JSON.stringify(v));
 
 export default defineComponent({
@@ -91,7 +92,7 @@ export default defineComponent({
 
         const tabBtn = (name: typeof tab.value) => (
             <button key={name} type="button" onClick={() => (tab.value = name)} aria-pressed={tab.value === name}
-                    class={`border-b-2 pb-1 text-sm font-medium transition ${tab.value === name ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink'}`}>
+                    class={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${tab.value === name ? 'bg-accent text-accent-on' : 'bg-accent-soft text-link hover:brightness-95'}`}>
                 {name}
             </button>
         );
@@ -100,12 +101,12 @@ export default defineComponent({
             const data = result.value!;
             const fields = Object.entries(data).filter(([k]) => k !== 'lines');
             return (
-                <div>
-                    <div class="flex items-end justify-between border-b border-line pb-3">
-                        <div class="flex gap-5">{(['Fields', 'Lines', 'JSON'] as const).map(tabBtn)}</div>
-                        <span class="text-sm text-muted">Read in {seconds.value.toFixed(1)} s</span>
+                <div class={`${card} overflow-hidden`}>
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
+                        <div class="flex gap-2">{(['Fields', 'Lines', 'JSON'] as const).map(tabBtn)}</div>
+                        <span class="rounded-full bg-brand2/15 px-3 py-1 text-xs font-semibold text-brand2">Read in {seconds.value.toFixed(1)} s</span>
                     </div>
-                    <div class="max-h-[32rem] overflow-auto">
+                    <div class="max-h-[32rem] overflow-auto px-5">
                         {tab.value === 'Fields' && (fields.length ? (
                             <dl>
                                 {fields.map(([k, v]) => (
@@ -133,50 +134,46 @@ export default defineComponent({
         };
 
         const place = PLACES.find((p) => p.to === `/${ep.id}`)!;
-        const corner = 'pointer-events-none absolute size-6 border-accent';
 
         return () => (
             <div class="space-y-10">
                 <header>
-                    <p class="font-khmer text-lg text-muted" lang="km">{place.km}</p>
-                    <h1 class="font-head text-4xl font-bold tracking-tight">{ep.name}</h1>
+                    <span class="inline-block rounded-full bg-accent-soft px-4 py-1 font-khmer text-sm font-semibold text-link" lang="km">{place.km}</span>
+                    <h1 class="mt-3 font-head text-3xl font-bold tracking-tight sm:text-4xl">{ep.name}</h1>
                     <p class="mt-2 max-w-xl text-lg text-muted">{ep.desc}</p>
                 </header>
 
-                <div class="grid gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-                    {/* the light table: the document sits on a dark surface */}
+                <div class="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                     <div class="space-y-4">
-                        <div class="rounded-[1.75rem] bg-table p-5 text-white">
+                        <div class={`${card} p-5`}>
                             {!file.value ? (
                                 <label
                                     onDragover={(e: DragEvent) => { e.preventDefault(); dragging.value = true; }}
                                     onDragleave={() => (dragging.value = false)}
                                     onDrop={(e: DragEvent) => { e.preventDefault(); dragging.value = false; pick(e.dataTransfer?.files?.[0]); }}
-                                    class={`relative grid min-h-72 cursor-pointer place-items-center p-6 text-center transition ${dragging.value ? 'bg-white/10' : 'hover:bg-white/5'}`}>
-                                    <span class={`${corner} left-0 top-0 border-l-2 border-t-2`} />
-                                    <span class={`${corner} right-0 top-0 border-r-2 border-t-2`} />
-                                    <span class={`${corner} bottom-0 left-0 border-b-2 border-l-2`} />
-                                    <span class={`${corner} bottom-0 right-0 border-b-2 border-r-2`} />
+                                    class={`grid min-h-72 cursor-pointer place-items-center rounded-xl border-2 border-dashed p-6 text-center transition ${
+                                        dragging.value ? 'border-link bg-accent-soft' : 'border-line bg-accent-soft/40 hover:border-link hover:bg-accent-soft'}`}>
                                     <span>
-                                        <span class="block text-lg font-medium">Drop a photo here, or click to choose</span>
-                                        <span class="mt-1 block text-sm text-white/60">JPG, PNG or WebP, up to {MAX_MB} MB</span>
+                                        <span class="mx-auto grid size-14 place-items-center rounded-full bg-accent text-2xl font-bold text-accent-on" aria-hidden="true">+</span>
+                                        <span class="mt-4 block text-lg font-semibold">Drop a photo here, or click to choose</span>
+                                        <span class="mt-1 block text-sm text-muted">JPG, PNG or WebP, up to {MAX_MB} MB</span>
                                     </span>
                                     <input type="file" accept={ACCEPT.join(',')} class="sr-only"
                                            onChange={(e) => pick((e.target as HTMLInputElement).files?.[0])} />
                                 </label>
                             ) : (
-                                <div class="relative">
-                                    <img src={preview.value} alt="The selected document" class={`block w-full rounded-md ${loading.value ? 'opacity-60' : ''}`}
+                                <div class="relative overflow-hidden rounded-xl bg-accent-soft/60">
+                                    <img src={preview.value} alt="The selected document" class={`block w-full ${loading.value ? 'opacity-60' : ''}`}
                                          onLoad={(e) => { const i = e.target as HTMLImageElement; size.value = { w: i.naturalWidth, h: i.naturalHeight }; }} />
                                     {/* boxes of the recognised lines, drawn in percent of the image */}
                                     {result.value && size.value.w > 0 && (result.value.lines ?? []).map(({ box: [x1, y1, x2, y2] }, i) => (
-                                        <span key={i} class="animate-box pointer-events-none absolute rounded-sm border border-accent bg-accent/15"
+                                        <span key={i} class="animate-box pointer-events-none absolute rounded-sm border-2 border-accent bg-accent/15"
                                               style={{ left: `${(x1 / size.value.w) * 100}%`, top: `${(y1 / size.value.h) * 100}%`,
                                                        width: `${((x2 - x1) / size.value.w) * 100}%`, height: `${((y2 - y1) / size.value.h) * 100}%` }} />
                                     ))}
                                 </div>
                             )}
-                            {file.value && <p class="mt-3 truncate text-sm text-white/60">{file.value.name}</p>}
+                            {file.value && <p class="mt-3 truncate text-sm text-muted">{file.value.name}</p>}
                         </div>
 
                         <div class="flex flex-wrap items-center gap-3">
@@ -186,14 +183,14 @@ export default defineComponent({
                             {loading.value && <button type="button" class={ghostBtn} onClick={() => { ac?.abort(); loading.value = false; clearInterval(timer); }}>Cancel</button>}
                             {file.value && !loading.value && <button type="button" class={ghostBtn} onClick={reset}>Choose another photo</button>}
                         </div>
-                        {error.value && <p role="alert" class="rounded-md bg-bad-soft px-4 py-3 text-bad">{error.value}</p>}
+                        {error.value && <p role="alert" class="rounded-xl bg-bad-soft px-4 py-3 text-bad">{error.value}</p>}
                     </div>
 
                     <div>
                         {result.value ? renderResult() : (
-                            <div class="border-t border-line pt-6 text-muted">
-                                <p class="text-lg text-ink">Results appear here</p>
-                                <p class="mt-1">Choose a photo and read it. The fields come back as a list, and each line is boxed on the image.</p>
+                            <div class={`${card} p-6`}>
+                                <p class="text-lg font-semibold">Results appear here</p>
+                                <p class="mt-1 text-muted">Choose a photo and read it. The fields come back as a list, and each line is boxed on the image.</p>
                             </div>
                         )}
                     </div>

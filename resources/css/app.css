@@ -2,6 +2,7 @@
 
 /* ---------- colour styles (the picker sets data-style on <html>) ---------- */
 :root, [data-style="paper"] {
+  --brand2: var(--accent);
   --page:#F1F3EE; --panel:#FAFBF8; --ink:#10201F; --muted:#5B6967; --line:#CBD3CC;
   --accent:#F2A71B; --accent-on:#10201F; --accent-soft:#FBE9BE; --link:#1F6F6B;
   --table:#14201F; --ok:#2E7D4F; --bad:#B3321F; --bad-soft:#F7DDD7;
@@ -32,7 +33,52 @@
   color-scheme: light;
 }
 
+@font-face {
+    font-family: 'Battambang';
+    src: url('/fonts/Battambang-Regular.ttf') format('truetype');
+    font-weight: 400; font-display: swap;
+    unicode-range: U+1780-17FF, U+19E0-19FF;
+    }
+@font-face {
+    font-family: 'Battambang';
+    src: url('/fonts/Battambang-Bold.ttf') format('truetype');
+    font-weight: 700; font-display: swap;
+    unicode-range: U+1780-17FF, U+19E0-19FF;
+    }
+@font-face {
+    font-family: 'Moul';
+    src: url('/fonts/Moul-Regular.ttf') format('truetype');
+    font-display: swap;
+    unicode-range: U+1780-17FF, U+19E0-19FF;
+    }
+
+/* Quantum: HUD-style dark theme (clone of qa-react.avidtemplates.com).
+   Replace --q-bg-image with the real background URL, and tune the colours
+   with the values you read from DevTools. */
+[data-style="quantum"] {
+  --q-bg-image: url('PASTE_BACKGROUND_URL_HERE');
+  --page:#0B1018; --panel:rgba(16,24,38,.72); --ink:#E8EEF8; --muted:#8D9AB0;
+  --line:rgba(255,255,255,.12);
+  --accent:#2DD4BF; --accent-on:#031311; --accent-soft:rgba(45,212,191,.12); --link:#2DD4BF;
+  --table:#060A11; --ok:#2DD4BF; --bad:#FF5D73; --bad-soft:rgba(255,93,115,.16);
+  color-scheme: dark;
+}
+
+/* Medix: clean clinical look (clone of demo.mycreativetemplates.com/medix).
+   Sky blue #0EA5E9 primary, healing teal #14B8A6 second colour, white canvas,
+   Sora headings, Inter body. --link is a darker sky so text stays readable. */
+[data-style="medix"] {
+  --page:#F4F9FD; --panel:#FFFFFF; --ink:#0F172A; --muted:#64748B; --line:#E2E8F0;
+  --accent:#0EA5E9; --accent-on:#FFFFFF; --accent-soft:#E0F2FE; --link:#0284C7;
+  --brand2:#14B8A6;
+  --table:#0C2238; --ok:#14B8A6; --bad:#E11D48; --bad-soft:#FFE4E6;
+  --font-head:'Sora','Noto Sans Khmer',system-ui,sans-serif;
+  --font-sans:'Inter','Noto Sans Khmer',system-ui,sans-serif;
+  color-scheme: light;
+}
+
 @theme inline {
+  --color-brand2: var(--brand2);
   --color-page: var(--page); --color-panel: var(--panel); --color-ink: var(--ink);
   --color-muted: var(--muted); --color-line: var(--line); --color-accent: var(--accent);
   --color-accent-on: var(--accent-on); --color-accent-soft: var(--accent-soft);
@@ -59,9 +105,44 @@
 
 @layer base {
   body { background: var(--page); color: var(--ink); font-family: var(--font-sans); }
+  html[lang="km"] body { line-height: 1.75; }
   ::selection { background: var(--accent); color: var(--accent-on); }
   :focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
 }
+
+/* ---------- Quantum HUD pieces (work in every style, tuned for dark) ---------- */
+
+/* fixed page background: image + dark overlay + faint grid; only shown in quantum */
+.q-bg { display: none; }
+[data-style="quantum"] .q-bg {
+  display: block; position: fixed; inset: 0; z-index: -1;
+  background-color: var(--page);
+  background-image:
+    linear-gradient(rgba(6,10,17,.78), rgba(6,10,17,.9)),
+    var(--q-bg-image),
+    radial-gradient(ellipse at 20% 0%, rgba(45,212,191,.18), transparent 55%),
+    radial-gradient(ellipse at 90% 100%, rgba(56,120,255,.14), transparent 55%);
+  background-size: cover, cover, 100% 100%, 100% 100%;
+  background-position: center;
+}
+[data-style="quantum"] .q-bg::after {
+  content: ''; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* scan line inside the sample result panel */
+@keyframes q-scan { 0% { top: 0; } 100% { top: 100%; } }
+.q-scan { position: absolute; left: 0; right: 0; top: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  box-shadow: 0 0 14px var(--accent); animation: q-scan 3.2s linear infinite; }
+
+/* sections fade up once as they scroll into view */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+.reveal.in { opacity: 1; transform: none; }
+html { scroll-behavior: smooth; }
 
 /* the one orchestrated moment: the headline is read out by a scan bar, once */
 @keyframes reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
@@ -75,6 +156,8 @@
 .animate-box { animation: box-in .3s ease-out both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-reveal, .hero-scan, .animate-box { animation: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  html { scroll-behavior: auto; }
+  .hero-reveal, .hero-scan, .animate-box, .q-scan { animation: none; }
   .hero-scan { display: none; }
 }

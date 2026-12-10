@@ -1,64 +1,66 @@
 import { defineComponent } from 'vue';
 import { RouterLink, RouterView, useRoute } from 'vue-router';
 import Logo from '../components/Logo';
-import { logout, session } from '../lib/auth';
+import StylePicker from '../components/StylePicker';
+import UserMenu from '../components/UserMenu';
+import LanguagePicker from '../components/LanguagePicker';
+import { lang, placeName, setLang, t } from '../lib/i18n';
 import { PLACES } from '../lib/nav';
-import { STYLES, setStyle, style, type StyleId } from '../lib/style';
+import { setStyle, style } from '../lib/style';
 
+// Medix-style shell: navigation on the left, content on the right
 export default defineComponent({
     name: 'MainLayout',
     setup() {
         const route = useRoute();
 
-        return () => {
-            const user = session.value?.user;
-            return (
-                <div class="min-h-dvh lg:grid lg:grid-cols-[16rem_1fr]">
-                    <aside class="border-b border-line lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-b-0 lg:border-r">
-                        <div class="flex items-center justify-between gap-3 px-5 py-4 lg:py-6">
-                            <RouterLink to="/dashboard" class="flex items-center gap-3">
-                                <Logo /><span class="font-head text-lg font-bold">Khmer OCR</span>
-                            </RouterLink>
-                            <button type="button" onClick={logout} class="text-sm font-medium text-link underline underline-offset-4 hover:no-underline lg:hidden">Sign out</button>
+        return () => (
+            <div class="min-h-dvh bg-page lg:grid lg:grid-cols-[16.5rem_1fr]">
+                {/* left: navigation */}
+                <aside class="border-b border-line bg-panel lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-b-0 lg:border-r">
+                    <div class="flex items-center justify-between gap-3 px-5 py-4 lg:py-6">
+                        <RouterLink to="/dashboard" class="flex items-center gap-3">
+                            <Logo /><span class="whitespace-nowrap font-head text-lg font-bold">Khmer OCR</span>
+                        </RouterLink>
+                        {/* small screens: the pickers sit next to the logo */}
+                        <div class="flex items-center gap-2 lg:hidden">
+                            <LanguagePicker value={lang.value} onChange={setLang} />
+                            <UserMenu />
                         </div>
-
-                        <nav aria-label="Main" class="flex overflow-x-auto px-3 pb-2 lg:flex-col lg:px-0 lg:pb-0">
-                            {PLACES.map((p) => {
-                                const active = route.path === p.to;
-                                return (
-                                    <RouterLink key={p.to} to={p.to} aria-current={active ? 'page' : undefined}
-                                        class={`shrink-0 border-b-2 px-3 py-2.5 transition lg:border-b-0 lg:border-l-[3px] lg:px-5 lg:py-3 ${
-                                            active ? 'border-accent bg-accent-soft/60 font-semibold' : 'border-transparent text-muted hover:text-ink'}`}>
-                                        <span class="block">{p.en}</span>
-                                        <span class="block font-khmer text-xs opacity-75 max-lg:hidden">{p.km}</span>
-                                    </RouterLink>
-                                );
-                            })}
-                        </nav>
-
-                        <div class="mt-auto hidden space-y-4 border-t border-line px-5 py-5 lg:block">
-                            <label class="flex items-center justify-between gap-3 text-sm text-muted">
-                                Style
-                                <select aria-label="Style" value={style.value}
-                                        onChange={(e) => setStyle((e.target as HTMLSelectElement).value as StyleId)}
-                                        class="rounded-md border border-line bg-panel px-2 py-1 text-ink">
-                                    {STYLES.map((s) => <option key={s.id} value={s.id} selected={s.id === style.value}>{s.label}</option>)}
-                                </select>
-                            </label>
-                            <div>
-                                <p class="truncate font-medium">{user?.name}</p>
-                                {user?.email && <p class="truncate text-sm text-muted">{user.email}</p>}
-                                <button type="button" onClick={logout} class="mt-2 text-sm font-medium text-link underline underline-offset-4 hover:no-underline">Sign out</button>
-                            </div>
-                        </div>
-                    </aside>
-
-                    <div class="min-w-0">
-                        <main class="mx-auto max-w-5xl px-5 py-8 sm:px-8 lg:py-12"><RouterView key={route.path} /></main>
-                        <footer class="px-8 pb-8 text-sm text-muted">The first request after a pause can take longer while the models load.</footer>
                     </div>
+
+                    <nav aria-label="Main" class="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:overflow-visible lg:px-4 lg:pb-0">
+                        {PLACES.map((p) => {
+                            const active = route.path === p.to;
+                            const other = lang.value === 'km' ? p.en : p.km;
+                            return (
+                                <RouterLink key={p.to} to={p.to} aria-current={active ? 'page' : undefined}
+                                    class={`relative shrink-0 rounded-xl px-4 py-2.5 transition lg:py-3 ${
+                                        active ? 'bg-accent-soft font-semibold text-link' : 'text-muted hover:bg-accent-soft hover:text-link'}`}>
+                                    {active && <span class="absolute inset-y-2 left-0 hidden w-1 rounded-full bg-accent lg:block" aria-hidden="true" />}
+                                    <span class="block text-sm">{placeName(p)}</span>
+                                    <span class={`block text-xs opacity-70 max-lg:hidden ${lang.value === 'en' ? 'font-khmer' : ''}`} lang={lang.value === 'km' ? 'en' : 'km'}>{other}</span>
+                                </RouterLink>
+                            );
+                        })}
+                    </nav>
+
+                    <p class="hidden px-6 py-5 text-xs leading-5 text-muted lg:block">{t('shell.footer')}</p>
+                </aside>
+
+                {/* right: top bar + content */}
+                <div class="min-w-0">
+                    <header class="sticky top-0 z-20 hidden items-center justify-end gap-3 border-b border-line bg-panel/90 px-8 py-3 backdrop-blur lg:flex">
+                        <LanguagePicker value={lang.value} onChange={setLang} />
+                        <StylePicker value={style.value} onChange={setStyle} />
+                        <UserMenu />
+                    </header>
+
+                    <main class="mx-auto max-w-5xl px-5 py-8 sm:px-8 lg:py-12"><RouterView key={route.path} /></main>
+
+                    <footer class="px-5 pb-8 text-sm text-muted sm:px-8 lg:hidden">{t('shell.footer')}</footer>
                 </div>
-            );
-        };
+            </div>
+        );
     },
 });

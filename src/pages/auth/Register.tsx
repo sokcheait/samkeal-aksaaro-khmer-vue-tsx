@@ -1,9 +1,9 @@
 import { defineComponent, reactive, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
-import AuthLayout from '../layouts/AuthLayout';
-import Spinner from '../components/Spinner';
-import { register } from '../lib/auth';
-import { input, label, primaryBtn } from '../lib/ui';
+import AuthLayout from '../../layouts/AuthLayout';
+import Spinner from '../../components/Spinner';
+import { register } from '../../lib/auth';
+import { input, label, primaryBtn } from '../../lib/ui';
 
 export default defineComponent({
     name: 'Register',
@@ -42,7 +42,7 @@ export default defineComponent({
                     {field('email', 'Email', 'email', 'email')}
                     {field('password', 'Password', 'password', 'new-password')}
                     {field('confirm', 'Confirm password', 'password', 'new-password')}
-                    {error.value && <p role="alert" class="rounded-md bg-bad-soft px-3 py-2 text-sm text-bad">{error.value}</p>}
+                    {error.value && <p role="alert" class="rounded-xl bg-bad-soft px-4 py-2.5 text-sm text-bad">{error.value}</p>}
                     <button type="submit" disabled={busy.value} class={`${primaryBtn} flex w-full items-center justify-center gap-2`}>
                         {busy.value && <Spinner />} Create account
                     </button>

@@ -8,6 +8,7 @@ import type { FaceCompareData } from '../types';
 const MAX_MB = 10;
 const ACCEPT = ['image/jpeg', 'image/png', 'image/webp'];
 type Slot = 'id' | 'selfie';
+const card = 'rounded-2xl border border-line bg-panel shadow-sm';
 
 export default defineComponent({
     name: 'FaceCompare',
@@ -56,11 +57,11 @@ export default defineComponent({
         const unit = (n: number) => Math.min(100, Math.max(0, n * 100));
         const slot = (s: Slot, title: string) => (
             <label class="block cursor-pointer">
-                <span class="mb-2 block text-sm text-white/60">{title}</span>
-                <span class="grid min-h-56 place-items-center overflow-hidden rounded-md border border-dashed border-white/25 transition hover:border-accent">
+                <span class="mb-2 block text-sm font-medium text-muted">{title}</span>
+                <span class="grid min-h-56 place-items-center overflow-hidden rounded-xl border-2 border-dashed border-line bg-accent-soft/40 transition hover:border-link hover:bg-accent-soft">
                     {previews[s]
                         ? <img src={previews[s]} alt={title} class="block max-h-72 w-full object-contain" />
-                        : <span class="px-4 text-center text-sm text-white/60">Click to choose a photo</span>}
+                        : <span class="px-4 text-center text-sm text-muted"><span class="mx-auto mb-3 grid size-12 place-items-center rounded-full bg-accent text-xl font-bold text-accent-on" aria-hidden="true">+</span>Click to choose a photo</span>}
                 </span>
                 <input type="file" accept={ACCEPT.join(',')} class="sr-only"
                        onChange={(e) => pick(s, (e.target as HTMLInputElement).files?.[0])} />
@@ -72,12 +73,12 @@ export default defineComponent({
             return (
                 <div class="space-y-10">
                     <header>
-                        <p class="font-khmer text-lg text-muted" lang="km">ប្រៀបធៀបមុខ</p>
-                        <h1 class="font-head text-4xl font-bold tracking-tight">Face compare</h1>
+                        <span class="inline-block rounded-full bg-accent-soft px-4 py-1 font-khmer text-sm font-semibold text-link" lang="km">ប្រៀបធៀបមុខ</span>
+                        <h1 class="mt-3 font-head text-3xl font-bold tracking-tight sm:text-4xl">Face compare</h1>
                         <p class="mt-2 max-w-xl text-lg text-muted">Check that the photo on an ID and a selfie show the same person.</p>
                     </header>
 
-                    <div class="rounded-[1.75rem] bg-table p-5 text-white sm:p-6">
+                    <div class={`${card} p-5 sm:p-6`}>
                         <div class="grid gap-5 sm:grid-cols-2">{slot('id', 'Photo on the ID')}{slot('selfie', 'Selfie')}</div>
                     </div>
 
@@ -88,17 +89,17 @@ export default defineComponent({
                         </button>
                         {loading.value && <button type="button" class={ghostBtn} onClick={() => { ac?.abort(); loading.value = false; }}>Cancel</button>}
                     </div>
-                    {error.value && <p role="alert" class="rounded-md bg-bad-soft px-4 py-3 text-bad">{error.value}</p>}
+                    {error.value && <p role="alert" class="rounded-xl bg-bad-soft px-4 py-3 text-bad">{error.value}</p>}
 
                     {d && (
-                        <section aria-live="polite" class="border-t border-line pt-8">
+                        <section aria-live="polite" class={`${card} p-6 sm:p-8`}>
                             <p class={`font-head text-4xl font-bold tracking-tight ${d.match ? 'text-ok' : 'text-bad'}`}>
                                 {d.match ? 'Same person' : 'Different people'}
                             </p>
                             <p class="mt-2 text-lg">
                                 Similarity <strong>{d.score.toFixed(3)}</strong>. Scores from <strong>{d.threshold.toFixed(3)}</strong> count as a match.
                             </p>
-                            <div class="relative mt-6 h-2 max-w-xl rounded-full bg-line" role="meter" aria-valuemin={0} aria-valuemax={1}
+                            <div class="relative mt-6 h-2.5 max-w-xl rounded-full bg-accent-soft" role="meter" aria-valuemin={0} aria-valuemax={1}
                                  aria-valuenow={d.score} aria-label="Similarity score">
                                 <div class={`h-full rounded-full ${d.match ? 'bg-ok' : 'bg-bad'}`} style={{ width: `${unit(d.score)}%` }} />
                                 <span class="absolute -top-1.5 h-5 w-0.5 bg-ink" style={{ left: `${unit(d.threshold)}%` }} />
